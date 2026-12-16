@@ -22,13 +22,14 @@ for (const row of rows) {
     const intake = row.INTAKE.trim().toUpperCase()
     if (!/^[A-Z-\d()]+$/.test(intake)) {
         console.warn(`Malformed Intake code ${intake}`)
+        continue
     }
     if (!byIntake.has(intake)) byIntake.set(intake, [])
     byIntake.get(intake).push(row)
 }
 
 await rm(DATA_DIR, {recursive: true})
-await mkdir(DATA_DIR, {recursive: true})
+await mkdir(DATA_DIR, {recursive: true, force: true})
 for (const [intake, list] of byIntake) {
     const data = []
     for (const row of list) {

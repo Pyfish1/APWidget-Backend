@@ -1,0 +1,19 @@
+name: Update Timetable
+
+on:
+  workflow_dispatch:
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+        node-version: 24.22.1
+      
+      - name: Run split-feed.mjs
+        run: node ./split-feed.mjs
