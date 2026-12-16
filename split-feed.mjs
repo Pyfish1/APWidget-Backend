@@ -1,8 +1,9 @@
 
-import {mkdir, writeFile} from "node:fs/promises"
+import {mkdir, writeFile, rm} from "node:fs/promises"
 
 const FEED_URL = "https://s3-ap-southeast-1.amazonaws.com/open-ws/weektimetable";
-const FIELD_MINIMUM = 10000
+const MIN_ROWS = 10000
+const DATA_DIR = "data"
 
 const res = await fetch(FEED_URL)
 
@@ -11,7 +12,7 @@ if (!res.ok) {
 }
 
 const rows = await res.json()
-if (!Array.isArray(rows) || rows.length <= FIELD_MINIMUM) {
+if (!Array.isArray(rows) || rows.length <= MIN_ROWS) {
     throw new Error("Malformed timetable")
 }
 
@@ -19,13 +20,15 @@ const byIntake = new Map();
 for (const row of rows) {
     if (row.INTAKE == null) continue 
     const intake = row.INTAKE.trim().toUpperCase()
-    if (!/^[A-Z-\d()]+$/.test(intake)) continue
+    if (!/^[A-Z-\d()]+$/.test(intake)) {
+        console.warn(`Malformed Intake code ${intake}`)
+    }
     if (!byIntake.has(intake)) byIntake.set(intake, [])
     byIntake.get(intake).push(row)
 }
 
-
-await mkdir("data", {recursive: true})
+await rm(DATA_DIR, {recursive: true})
+await mkdir(DATA_DIR, {recursive: true})
 for (const [intake, list] of byIntake) {
     const data = []
     for (const row of list) {
