@@ -28,8 +28,8 @@ for (const row of rows) {
     byIntake.get(intake).push(row)
 }
 
-await rm(DATA_DIR, {recursive: true})
-await mkdir(DATA_DIR, {recursive: true, force: true})
+await rm(DATA_DIR, {recursive: true, force: true})
+await mkdir(DATA_DIR, {force: true})
 for (const [intake, list] of byIntake) {
     const data = []
     for (const row of list) {
@@ -45,7 +45,7 @@ for (const [intake, list] of byIntake) {
     }
 
     const json = JSON.stringify(data) 
-    await writeFile(`data/${intake}.json`, json)
+    await writeFile(`${DATA_DIR}/${intake}.json`, json)
 }
 
 console.log(`Wrote ${byIntake.size} intake files`)
